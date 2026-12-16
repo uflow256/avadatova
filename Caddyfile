@@ -8,12 +8,18 @@
 
 	@assets path /assets/*
 	header @assets Cache-Control "public, max-age=31536000, immutable"
-	@html path / /index.html
+	@html path / /index.html /terms /terms/ /privacy /privacy/ /refund-policy /refund-policy/
 	header @html Cache-Control "no-cache"
 
+	# policy pages: serve their own index.html with or without a trailing slash
+	@policy path /terms /privacy /refund-policy
+	rewrite @policy {path}/index.html
+
+	# everything else without a file extension goes to the app
 	@spa {
 		not file
 		not path *.*
+		not path /terms/* /privacy/* /refund-policy/*
 	}
 	rewrite @spa /index.html
 
